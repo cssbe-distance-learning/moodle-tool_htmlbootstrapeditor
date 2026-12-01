@@ -57,6 +57,15 @@ $functions = array(
                 'type'        => 'write',
                 'ajax'        => true,
             ),
+            'tool_htmlbootstrapeditor_search_pixabay' => [
+                'classname'   => 'tool_htmlbootstrapeditor_external',
+                'methodname'  => 'search_pixabay',
+                'classpath'   => '/admin/tool/htmlbootstrapeditor/externallib.php',
+                'description' => 'Search Pixabay photos using the configured API key',
+                'type'        => 'read',
+                'ajax'        => true,
+            ],
+
 
 
 );

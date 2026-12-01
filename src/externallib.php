@@ -25,6 +25,7 @@
 defined('MOODLE_INTERNAL') || die;
 
 require_once("$CFG->libdir/externallib.php");
+require_once("$CFG->libdir/filelib.php");
 
 class tool_htmlbootstrapeditor_external extends external_api {
     
@@ -190,6 +191,135 @@ class tool_htmlbootstrapeditor_external extends external_api {
 
         $DB->delete_records('tool_htmlbootstrapeditor_tpl', array('id' => $params['id'], 'userid' => $USER->id));//Pass userid so user can only delete their own templates
         return array('success' => true);
+    }
+/**
+     * Parameters for searching Pixabay photos.
+     *
+     * @return external_function_parameters
+     */
+    public static function search_pixabay_parameters() {
+        return new external_function_parameters([
+            'query' => new external_value(PARAM_TEXT, 'Search query', VALUE_DEFAULT, ''),
+            'per_page' => new external_value(PARAM_INT, 'Results per page', VALUE_DEFAULT, 20),
+            'page' => new external_value(PARAM_INT, 'Page number', VALUE_DEFAULT, 1),
+            'category' => new external_value(PARAM_TEXT, 'Pixabay category', VALUE_DEFAULT, ''),
+        ]);
+    }
+
+    /**
+     * Return structure matching what the JS frontend expects.
+     *
+     * @return external_single_structure
+     */
+    public static function search_pixabay_returns() {
+        return new external_single_structure([
+            'total' => new external_value(PARAM_INT, 'Total matching hits', VALUE_DEFAULT, 0),
+            'hits' => new external_multiple_structure(
+                new external_single_structure([
+                    'id' => new external_value(PARAM_INT, 'Photo ID', VALUE_DEFAULT, 0),
+                    'pageURL' => new external_value(PARAM_RAW, 'Pixabay page URL', VALUE_DEFAULT, ''),
+                    'type' => new external_value(PARAM_TEXT, 'Media type', VALUE_DEFAULT, 'photo'),
+                    'tags' => new external_value(PARAM_TEXT, 'Tags', VALUE_DEFAULT, ''),
+                    'previewURL' => new external_value(PARAM_RAW, 'Preview thumbnail URL', VALUE_DEFAULT, ''),
+                    'previewWidth' => new external_value(PARAM_INT, 'Preview width', VALUE_DEFAULT, 0),
+                    'previewHeight' => new external_value(PARAM_INT, 'Preview height', VALUE_DEFAULT, 0),
+                    'webformatURL' => new external_value(PARAM_RAW, 'Web format URL', VALUE_DEFAULT, ''),
+                    'webformatWidth' => new external_value(PARAM_INT, 'Web format width', VALUE_DEFAULT, 0),
+                    'webformatHeight' => new external_value(PARAM_INT, 'Web format height', VALUE_DEFAULT, 0),
+                    'largeImageURL' => new external_value(PARAM_RAW, 'Large image URL', VALUE_DEFAULT, ''),
+                    'imageWidth' => new external_value(PARAM_INT, 'Full image width', VALUE_DEFAULT, 0),
+                    'imageHeight' => new external_value(PARAM_INT, 'Full image height', VALUE_DEFAULT, 0),
+                    'user' => new external_value(PARAM_TEXT, 'Photographer username', VALUE_DEFAULT, ''),
+                    'userImageURL' => new external_value(PARAM_RAW, 'Photographer avatar URL', VALUE_DEFAULT, ''),
+                ], 'Pixabay hit', VALUE_OPTIONAL),
+                'Hits list',
+                VALUE_DEFAULT,
+                []
+            ),
+        ]);
+    }
+
+    /**
+     * Query Pixabay API server-side using the stored plugin API key.
+     *
+     * @param string $q
+     * @param int $per_page
+     * @param int $page
+     * @param string $category
+     * @return array
+     */
+    public static function search_pixabay($q = '', $per_page = 20, $page = 1, $category = '') {
+        $params = self::validate_parameters(self::search_pixabay_parameters(), [
+            'query' => $q,
+            'per_page' => $per_page,
+            'page' => $page,
+            'category' => $category,
+        ]);
+
+        $context = context_system::instance();
+        self::validate_context($context);
+
+        $apikey = get_config('tool_htmlbootstrapeditor', 'pixabaykey');
+        if (empty($apikey)) {
+            return [
+                'total' => 0,
+                'hits' => [],
+            ];
+        }
+
+        $queryparams = [
+            'username' => 'mjweaver01',
+            'key' => $apikey,
+            'query' => $params['query'],
+            'per_page' => $params['per_page'],
+            'page' => $params['page'],
+            'image_type' => 'photo',
+        ];
+        if (!empty($params['category'])) {
+            $queryparams['category'] = $params['category'];
+        }
+
+        $url = 'https://pixabay.com/api/?' . http_build_query($queryparams, '', '&', PHP_QUERY_RFC3986);
+
+        $curl = new curl();
+        $raw = $curl->get($url);
+        $data = json_decode($raw, true);
+
+        if (!is_array($data) || empty($data['hits']) || !is_array($data['hits'])) {
+            return [
+                'total' => 0,
+                'hits' => [],
+            ];
+        }
+
+        $hits = [];
+        foreach ($data['hits'] as $hit) {
+            if (!is_array($hit)) {
+                continue;
+            }
+            $hits[] = [
+                'id' => (int)($hit['id'] ?? 0),
+                'pageURL' => (string)($hit['pageURL'] ?? ''),
+                'type' => (string)($hit['type'] ?? 'photo'),
+                'tags' => (string)($hit['tags'] ?? ''),
+                'previewURL' => (string)($hit['previewURL'] ?? ''),
+                'previewWidth' => (int)($hit['previewWidth'] ?? 0),
+                'previewHeight' => (int)($hit['previewHeight'] ?? 0),
+                'webformatURL' => (string)($hit['webformatURL'] ?? ''),
+                'webformatWidth' => (int)($hit['webformatWidth'] ?? 0),
+                'webformatHeight' => (int)($hit['webformatHeight'] ?? 0),
+                'largeImageURL' => (string)($hit['largeImageURL'] ?? ''),
+                'imageWidth' => (int)($hit['imageWidth'] ?? 0),
+                'imageHeight' => (int)($hit['imageHeight'] ?? 0),
+                'user' => (string)($hit['user'] ?? ''),
+                'userImageURL' => (string)($hit['userImageURL'] ?? ''),
+            ];
+        }
+
+        return [
+            'total' => (int)($data['totalHits'] ?? $data['total'] ?? count($hits)),
+            'hits' => $hits,
+        ];
     }
 
 }

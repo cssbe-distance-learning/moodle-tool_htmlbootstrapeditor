@@ -38,9 +38,9 @@ function tool_htmlbootstrapeditor_init_settings() {
         'showcase_url' => get_config('tool_htmlbootstrapeditor', 'enableshowcase') == 1 ? get_config('tool_htmlbootstrapeditor', 'showcase_url') : '',
         'enable_migration_popup' => get_config('tool_htmlbootstrapeditor', 'enablemigrationpopup'),
         'stylesheet_to_add' => get_config('tool_htmlbootstrapeditor', 'stylesheet_to_add'),
-        'iconclass' => explode("\n", str_replace("\r", "", get_config('tool_htmlbootstrapeditor', 'iconclass'))),
-        'pixabaykey' => get_config('tool_htmlbootstrapeditor', 'pixabaykey'),
+        'iconclass' => explode("\n", str_replace("\r", "", get_config('tool_htmlbootstrapeditor', 'iconclass'))), 
         'additionalstylesheet' => get_config('tool_htmlbootstrapeditor', 'additionalstylesheet'),
+        'pixabay' => !empty(get_config('tool_htmlbootstrapeditor', 'pixabaykey')),
     );
 
     $PAGE->requires->js_call_amd('tool_htmlbootstrapeditor/editor', 'initSettings', array($settings));

@@ -79,8 +79,8 @@ const getSettings = () => ({
     wwwroot: M.cfg.wwwroot,
     showcase_url: settings.showcase_url,
     iconclass: settings.iconclass,
-    pixabaykey: settings.pixabaykey,
     enable_migration_popup: settings.enable_migration_popup,
+    pixabay: settings.pixabay,
 });
 
 const getThemeCssRules = (returnAllRules) => {
@@ -125,6 +125,8 @@ const deleteTemplate = (id) => queryMoodle('htmlbootstrapeditor_delete_template'
 
 const importTemplates = (fileContent) => queryMoodle('htmlbootstrapeditor_import_templates', {fileContent: fileContent});
 
+const searchPixabay = (data) => queryMoodle('tool_htmlbootstrapeditor_search_pixabay', data);
+
 /**
  * The IWrapper API surface handed to the popup editor window (see view.php) by whichever
  * text editor plugin (currently tiny_htmlbootstrapeditor) opens it.
@@ -137,4 +139,5 @@ export const IWrapper = {
     saveTemplate,
     deleteTemplate,
     importTemplates,
+    searchPixabay
 };
