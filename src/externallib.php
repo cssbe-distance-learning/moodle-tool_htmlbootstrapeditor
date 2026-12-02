@@ -268,7 +268,6 @@ class tool_htmlbootstrapeditor_external extends external_api {
         }
 
         $queryparams = [
-            'username' => 'mjweaver01',
             'key' => $apikey,
             'query' => $params['query'],
             'per_page' => $params['per_page'],
