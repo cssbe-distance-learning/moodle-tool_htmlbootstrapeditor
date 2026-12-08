@@ -277,3 +277,7 @@ $string['accessibility'] = "Accessibilité";
 $string['migratelegacy'] = "Des classes Bootstrap 4 ont été trouvées. Voulez-vous les migrer vers Bootstrap 5?";
 $string['migrate'] = "Migrer vers BS5";
 $string['enablemigrationpopup'] = "Activer le popup demandant de migrer vers Bootstrap 5";
+$string['pixabayhelp'] = "Recherchez des images libres par mot-clé (filtrez par catégorie au besoin), puis cliquez sur une image pour l'insérer.";
+$string['pixabayempty'] = "Aucune image pour le moment. Entrez un mot-clé ci-dessus puis appuyez sur Entrée ou sur le bouton de recherche.";
+$string['pixabaynoresult'] = "Aucune image trouvée. Essayez un autre mot-clé ou une autre catégorie.";
+$string['pixabayloading'] = "Recherche en cours...";
